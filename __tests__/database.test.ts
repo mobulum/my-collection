@@ -1,6 +1,7 @@
 import { CollectionDatabase } from '../src/db/database';
 import {
   addItems,
+  importBackupItems,
   updatePurchasePrice,
   updateReleaseMetadata,
   getAllItems,
@@ -315,6 +316,132 @@ describe('database operations', () => {
 
       const unfetched = await getUnfetchedReleaseIds();
       expect(unfetched).toHaveLength(0);
+    });
+  });
+
+  describe('importBackupItems', () => {
+    it('replaces all items in overwrite mode and deduplicates intra-backup duplicates', async () => {
+      await addItems([
+        makeItem({ releaseId: 1, artist: 'Old Artist', dateAdded: '2024-01-01 00:00:00' }),
+      ]);
+
+      const stats = await importBackupItems(
+        [
+          makeItem({ releaseId: 2, artist: 'New Artist', dateAdded: '2025-01-01 00:00:00', purchasePrice: 55 }),
+          makeItem({ releaseId: 2, artist: 'Duplicate', dateAdded: '2025-01-01 00:00:00' }),
+          makeItem({ releaseId: 3, artist: 'Another Artist', dateAdded: '2025-01-02 00:00:00' }),
+        ],
+        'overwrite',
+      );
+
+      expect(stats).toEqual({ added: 2, updated: 0, skipped: 1 });
+      const all = await getAllItems();
+      expect(all).toHaveLength(2);
+      expect(all.find((i) => i.releaseId === 1)).toBeUndefined();
+      expect(all.find((i) => i.releaseId === 2)?.purchasePrice).toBe(55);
+    });
+
+    it('adds new items and skips identical duplicates in merge mode', async () => {
+      const existing = makeItem({
+        releaseId: 10,
+        dateAdded: '2025-01-01 00:00:00',
+        purchasePrice: 20,
+      });
+      await addItems([existing]);
+
+      const stats = await importBackupItems(
+        [
+          existing,
+          makeItem({ releaseId: 11, dateAdded: '2025-01-02 00:00:00' }),
+        ],
+        'merge',
+      );
+
+      expect(stats).toEqual({ added: 1, updated: 0, skipped: 1 });
+      expect(await getItemCount()).toBe(2);
+    });
+
+    it('fills missing user fields without overwriting existing values in merge mode', async () => {
+      await addItems([
+        makeItem({
+          releaseId: 20,
+          dateAdded: '2025-01-01 00:00:00',
+          purchasePrice: null,
+          collectionNotes: 'Existing note',
+          mediaCondition: '',
+          sleeveCondition: 'Good (G)',
+        }),
+      ]);
+
+      const stats = await importBackupItems(
+        [
+          makeItem({
+            releaseId: 20,
+            dateAdded: '2025-01-01 00:00:00',
+            purchasePrice: 45,
+            collectionNotes: 'Backup note',
+            mediaCondition: 'Very Good Plus (VG+)',
+            sleeveCondition: 'Mint (M)',
+          }),
+        ],
+        'merge',
+      );
+
+      expect(stats).toEqual({ added: 0, updated: 1, skipped: 0 });
+      const [item] = await getAllItems();
+      expect(item.purchasePrice).toBe(45);
+      expect(item.collectionNotes).toBe('Existing note');
+      expect(item.mediaCondition).toBe('Very Good Plus (VG+)');
+      expect(item.sleeveCondition).toBe('Good (G)');
+    });
+
+    it('updates older metadata with newer backup metadata while keeping newer local metadata', async () => {
+      await addItems([
+        makeItem({
+          releaseId: 30,
+          dateAdded: '2025-01-01 00:00:00',
+          purchasePrice: 30,
+          year: 1990,
+          lastFetched: '2025-01-10T00:00:00.000Z',
+        }),
+        makeItem({
+          releaseId: 31,
+          dateAdded: '2025-01-02 00:00:00',
+          year: 2005,
+          lastFetched: '2026-06-01T00:00:00.000Z',
+        }),
+      ]);
+
+      const stats = await importBackupItems(
+        [
+          makeItem({
+            releaseId: 30,
+            dateAdded: '2025-01-01 00:00:00',
+            purchasePrice: 99,
+            year: 1991,
+            genres: ['Electronic'],
+            lastFetched: '2026-01-01T00:00:00.000Z',
+          }),
+          makeItem({
+            releaseId: 31,
+            dateAdded: '2025-01-02 00:00:00',
+            year: 2000,
+            lastFetched: '2025-01-01T00:00:00.000Z',
+          }),
+        ],
+        'merge',
+      );
+
+      expect(stats).toEqual({ added: 0, updated: 1, skipped: 1 });
+      const all = await getAllItems();
+      const item30 = all.find((i) => i.releaseId === 30)!;
+      const item31 = all.find((i) => i.releaseId === 31)!;
+
+      expect(item30.year).toBe(1991);
+      expect(item30.genres).toEqual(['Electronic']);
+      expect(item30.purchasePrice).toBe(30); // preserved existing price
+
+      expect(item31.year).toBe(2005); // not downgraded by older backup
     });
   });
 });

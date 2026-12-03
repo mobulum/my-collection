@@ -38,6 +38,7 @@ export function CSVImportButton({ onImportComplete }: CSVImportButtonProps) {
       <button
         onClick={handleClick}
         disabled={isImporting}
+        title={t('actions.importCSVTooltip')}
         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer text-sm font-medium"
       >
         {isImporting ? t('actions.importing') : t('actions.importCSV')}

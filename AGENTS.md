@@ -159,10 +159,11 @@ Always run `npm test` after making changes. If you modified a single file, run j
 ### Operations (`src/db/operations.ts`)
 | Function | Description |
 |----------|-------------|
-| `addItems(items)` | Bulk insert with dedup on `[releaseId+dateAdded]`. Returns `{ added, skipped }`. |
+| `addItems(items)` | Transactional bulk insert with dedup on `[releaseId+dateAdded]`. Returns `{ added, skipped }`. |
+| `importBackupItems(items, mode)` | Transactional backup import supporting `'merge'` (adds new items, fills missing user fields, updates older metadata) and `'overwrite'` (replaces collection). Returns `{ added, updated, skipped }`. |
 | `getAllItems()` | Returns all `CollectionItem` records. |
 | `updatePurchasePrice(id, price)` | Updates single item's `purchasePrice` by auto-increment ID. |
-| `updateReleaseMetadata(releaseId, metadata)` | Updates ALL items matching `releaseId`. Strips `undefined` values before update to avoid overwriting previously-fetched fields. Casts to `Partial<CollectionItem>` to work around Dexie `UpdateSpec` type limitation with array properties. |
+| `updateReleaseMetadata(releaseId, metadata)` | Updates ALL items matching `releaseId` via Dexie `.modify()`. Strips `undefined` values before update to avoid overwriting previously-fetched fields. |
 | `getUniqueReleaseIds()` | Returns deduplicated array of all release IDs. |
 | `getUnfetchedReleaseIds()` | Returns deduplicated release IDs where `lastFetched` is falsy. |
 | `getItemCount()` | Returns total item count. |
@@ -227,6 +228,10 @@ server.allowedHosts: ['localhost-vite.mobulum.xyz', 'my-collection.mobulum.com',
 ```
 src/
   components/
+    CollectionBackup/
+      CollectionBackupControls.tsx # Backup export/import buttons & status feedback
+      ExportBackupModal.tsx        # Export options modal (optional credentials)
+      ImportBackupModal.tsx        # Restore options modal (merge vs overwrite, credentials)
     CollectionTable/
       CollectionRow.tsx         # Row rendering with renderCell switch
       CollectionTable.tsx       # Table wrapper, SORTABLE_FIELDS, headers
@@ -251,10 +256,12 @@ src/
     types.ts                    # CollectionItem, ColumnKey, SortField, MediaCondition, etc.
   hooks/
     useCollection.ts            # Items, sort, search, filter, priceTotal
+    useCollectionBackup.ts      # Cross-browser JSON backup export/import logic
     useColumnVisibility.ts      # localStorage-persisted column toggle
     useCSVImport.ts             # CSV file import logic
     useDiscogsAuth.ts           # OAuth flow (startOAuth, checkStatus, disconnect)
     useDiscogsFetch.ts          # Batch + single fetch with progress tracking
+    useDiscogsSync.ts           # Discogs collection sync hook
   i18n/
     en.json                     # English translations (107 keys)
     pl.json                     # Polish translations (107 keys)
@@ -262,6 +269,7 @@ src/
   services/
     discogsApi.ts               # API client, rate limiting, OAuth functions
   utils/
+    collectionBackup.ts         # JSON backup serialization, validation, download
     csvParser.ts                # PapaParse wrapper, row mapping, condition parsing
     formatters.ts               # formatDate, formatPrice, normalizeFormat
   App.tsx                       # Root component (default export)

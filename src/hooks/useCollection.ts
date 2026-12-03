@@ -4,6 +4,8 @@ import { updatePurchasePrice } from '../db/operations';
 import { normalizeFormat } from '../utils/formatters';
 import type { CollectionItem, SortConfig } from '../db/types';
 
+const collator = new Intl.Collator();
+
 export function useCollection() {
   const [items, setItems] = useState<CollectionItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,16 +42,14 @@ export function useCollection() {
   }, []);
 
   const filteredAndSortedItems = useMemo(() => {
-    let result = [...items];
-
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      result = result.filter(
-        (item) =>
-          item.artist.toLowerCase().includes(query) ||
-          item.title.toLowerCase().includes(query)
-      );
-    }
+    const query = searchQuery.toLowerCase().trim();
+    const result = query
+      ? items.filter(
+          (item) =>
+            item.artist.toLowerCase().includes(query) ||
+            item.title.toLowerCase().includes(query),
+        )
+      : [...items];
 
     result.sort((a, b) => {
       const { field, direction } = sortConfig;
@@ -81,14 +81,14 @@ export function useCollection() {
       if (field === 'format') {
         aVal = normalizeFormat(a.format);
         bVal = normalizeFormat(b.format);
-        return (aVal as string).localeCompare(bVal as string) * multiplier;
+        return collator.compare(aVal as string, bVal as string) * multiplier;
       }
 
       aVal = a[field] ?? '';
       bVal = b[field] ?? '';
 
       if (typeof aVal === 'string' && typeof bVal === 'string') {
-        return aVal.localeCompare(bVal) * multiplier;
+        return collator.compare(aVal, bVal) * multiplier;
       }
 
       return 0;

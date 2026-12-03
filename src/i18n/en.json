@@ -30,7 +30,8 @@
     "suggestedPrice": "Suggested Price"
   },
   "actions": {
-    "importCSV": "Import CSV",
+    "importCSV": "Import Discogs CSV",
+    "importCSVTooltip": "Import collection exported as CSV from Discogs",
     "importing": "Importing...",
     "columns": "Columns",
     "search": "Search by artist or title...",
@@ -40,7 +41,40 @@
     "success": "Import complete: {{added}} added, {{skipped}} skipped.",
     "error": "Import error: {{message}}",
     "noFile": "No file selected.",
-    "noData": "No valid data found in CSV file."
+    "noData": "No valid data found in Discogs CSV file."
+  },
+  "backup": {
+    "exportButton": "Export Backup",
+    "importButton": "Import Backup",
+    "exportModalTitle": "Export Collection Backup",
+    "exportSummary": "Export {{count}} items (including purchase prices, notes, and fetched Discogs metadata) to a JSON file for transferring to another browser.",
+    "includeCredentialsLabel": "Include Discogs API credentials (Consumer Key & Secret)",
+    "includeCredentialsWarning": "Warning: The exported file will contain your Discogs API credentials in plain text. Store it securely and do not share it publicly.",
+    "noCredentialsSaved": "No Discogs credentials are currently saved.",
+    "confirmExport": "Download Backup",
+    "exporting": "Exporting...",
+    "importModalTitle": "Import Collection Backup",
+    "importSummary": "Backup contains {{count}} items (exported on {{date}}).",
+    "importModeLabel": "Your current library already contains {{count}} items. How should this backup be imported?",
+    "modeMergeTitle": "Merge with existing library",
+    "modeMergeDesc": "Keep existing items, add new ones, and fill in missing purchase prices, notes, or newer Discogs metadata without overwriting existing values.",
+    "modeOverwriteTitle": "Overwrite existing library",
+    "modeOverwriteDesc": "Replace all {{count}} current items in this browser with the contents of the backup file.",
+    "importCredentialsLabel": "Also import Discogs API credentials from backup",
+    "importCredentialsReplaceWarning": "Note: This will overwrite the Discogs credentials currently saved in this browser. You will still need to complete OAuth authorization in this browser.",
+    "importCredentialsInfo": "After importing credentials, click \"Connect to Discogs\" to authorize OAuth in this browser.",
+    "confirmImport": "Import Backup",
+    "importing": "Importing...",
+    "cancel": "Cancel",
+    "exportSuccess": "Backup exported: {{count}} items.",
+    "exportSuccessWithCredentials": "Backup exported: {{count}} items (with Discogs credentials).",
+    "importSuccess": "Backup imported: {{added}} added, {{updated}} updated, {{skipped}} skipped.",
+    "importSuccessWithCredentials": "Backup imported: {{added}} added, {{updated}} updated, {{skipped}} skipped (Discogs credentials imported).",
+    "errorInvalidJson": "Backup error: invalid JSON file.",
+    "errorInvalidFormat": "Backup error: unrecognized backup file format.",
+    "errorUnsupportedVersion": "Backup error: unsupported backup version.",
+    "errorNoData": "Backup file contains no collection items or credentials.",
+    "errorGeneric": "Backup error: {{message}}"
   },
   "sort": {
     "ascending": "Sort ascending",
@@ -52,7 +86,7 @@
     "pl": "Polski"
   },
   "table": {
-    "noData": "No items in collection. Import a CSV file or sync from Discogs to get started.",
+    "noData": "No items in collection. Import a Discogs CSV file, restore a backup, or sync from Discogs to get started.",
     "noResults": "No items match your search.",
     "totalItems": "{{count}} items",
     "priceTotal": "Total: {{total}}"

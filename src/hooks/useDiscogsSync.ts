@@ -105,12 +105,15 @@ export function useDiscogsSync(
 
       // Collect new items from all pages
       const allNewItems: ReturnType<typeof mapCollectionReleaseToItem>[] = [];
+      let alreadyExistingCount = 0;
 
       // Process first page
       for (const release of firstPage.releases) {
         if (!existingIds.has(release.basic_information.id)) {
           const fName = folderMap.get(release.folder_id) ?? '';
           allNewItems.push(mapCollectionReleaseToItem(release, fName));
+        } else {
+          alreadyExistingCount++;
         }
       }
 
@@ -133,26 +136,34 @@ export function useDiscogsSync(
           if (!existingIds.has(release.basic_information.id)) {
             const fName = folderMap.get(release.folder_id) ?? '';
             allNewItems.push(mapCollectionReleaseToItem(release, fName));
+          } else {
+            alreadyExistingCount++;
           }
         }
       }
 
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        setSyncProgress((prev) => ({
+          ...prev,
+          isRunning: false,
+          phase: 'idle',
+        }));
+        return;
+      }
 
       // 5. Save to database
       setSyncProgress((prev) => ({ ...prev, phase: 'saving' }));
-      const { added, skipped } = await addItems(allNewItems);
+      const { added, skipped: dbSkipped } = await addItems(allNewItems);
 
       // 6. Done
       setSyncProgress((prev) => ({
         ...prev,
         phase: 'done',
         added,
-        skipped,
+        skipped: alreadyExistingCount + dbSkipped,
         isRunning: false,
       }));
 
-      abortControllerRef.current = null;
       onComplete();
     } catch (error) {
       if (
@@ -175,6 +186,8 @@ export function useDiscogsSync(
         isRunning: false,
         error: message,
       }));
+    } finally {
+      abortControllerRef.current = null;
     }
   }, [credentials, onComplete]);
 

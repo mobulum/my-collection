@@ -8,10 +8,16 @@ interface PurchasePriceInputProps {
 
 export function PurchasePriceInput({ value, onSave }: PurchasePriceInputProps) {
   const { t } = useTranslation();
-  const [localValue, setLocalValue] = useState(
-    value !== null ? value.toString() : ''
-  );
+  const formattedProp = value !== null ? value.toString() : '';
+  const [prevPropValue, setPrevPropValue] = useState(value);
+  const [localValue, setLocalValue] = useState(formattedProp);
   const [isDirty, setIsDirty] = useState(false);
+
+  if (value !== prevPropValue) {
+    setPrevPropValue(value);
+    setLocalValue(formattedProp);
+    setIsDirty(false);
+  }
 
   const save = useCallback(() => {
     if (!isDirty) return;
@@ -22,10 +28,12 @@ export function PurchasePriceInput({ value, onSave }: PurchasePriceInputProps) {
       const parsed = parseFloat(trimmed.replace(',', '.'));
       if (!isNaN(parsed) && parsed >= 0) {
         onSave(parsed);
+      } else {
+        setLocalValue(formattedProp);
       }
     }
     setIsDirty(false);
-  }, [localValue, isDirty, onSave]);
+  }, [localValue, isDirty, onSave, formattedProp]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {

@@ -6,7 +6,8 @@ A client-side web app for managing your Discogs vinyl/CD/DVD/BD collection. Impo
 
 ## Features
 
-- **CSV import** — drag-and-drop or pick your Discogs collection export file
+- **Discogs CSV import** — pick your Discogs collection CSV export file
+- **Cross-browser backup & restore** — export/import full collection JSON backups (including purchase prices, notes, column layout, and optional Discogs credentials) with merge or overwrite support
 - **Discogs API enrichment** — fetch cover art, genres, styles, tracklist, community stats, and price suggestions (OAuth 1.0a via Cloudflare Worker proxy)
 - **Search & sort** — filter by artist/title, sort by date added, price, format, folder, etc.
 - **Suggested price** — computed per-item from Discogs price suggestions based on media condition
@@ -52,12 +53,12 @@ Open http://localhost:5173.
 
 ```
 src/
-  components/       # React UI components (CollectionTable, CSVImport, DiscogsSettings, Layout)
+  components/       # React UI components (CollectionBackup, CollectionTable, CSVImport, DiscogsSettings, Layout)
   db/               # Dexie schema, CRUD operations, types
-  hooks/            # Custom hooks (useCollection, useCSVImport, useDiscogsFetch, useDiscogsAuth)
+  hooks/            # Custom hooks (useCollection, useCollectionBackup, useCSVImport, useDiscogsFetch, useDiscogsAuth)
   i18n/             # i18next config + EN/PL translations
   services/         # Discogs API client (rate limiting, OAuth)
-  utils/            # CSV parser, formatters
+  utils/            # CSV parser, backup serializer/validator, formatters
 __tests__/          # Jest test suites
 ```
 

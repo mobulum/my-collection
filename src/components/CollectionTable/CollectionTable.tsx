@@ -9,7 +9,7 @@ import type {
 import { SortableHeader } from './SortableHeader';
 import { CollectionRow } from './CollectionRow';
 
-const SORTABLE_FIELDS: SortField[] = [
+const SORTABLE_FIELDS: ReadonlySet<ColumnKey> = new Set<ColumnKey>([
   'collectionFolder',
   'artist',
   'title',
@@ -17,7 +17,7 @@ const SORTABLE_FIELDS: SortField[] = [
   'dateAdded',
   'purchasePrice',
   'suggestedPrice',
-];
+]);
 
 interface CollectionTableProps {
   items: CollectionItem[];
@@ -62,7 +62,7 @@ export function CollectionTable({
         <thead>
           <tr className="border-b-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
             {visibleColumns.map((column) =>
-              SORTABLE_FIELDS.includes(column as SortField) ? (
+              SORTABLE_FIELDS.has(column) ? (
                 <SortableHeader
                   key={column}
                   field={column as SortField}
@@ -90,7 +90,7 @@ export function CollectionTable({
               visibleColumns={visibleColumns}
               onUpdatePrice={onUpdatePrice}
               isExpanded={expandedId === item.id}
-              onToggleExpand={() => toggleExpand(item.id!)}
+              onToggleExpand={toggleExpand}
               onFetchSingle={onFetchSingle}
               isAuthenticated={isAuthenticated}
             />

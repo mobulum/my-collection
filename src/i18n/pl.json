@@ -30,7 +30,8 @@
     "suggestedPrice": "Cena sugerowana"
   },
   "actions": {
-    "importCSV": "Importuj CSV",
+    "importCSV": "Importuj CSV z Discogs",
+    "importCSVTooltip": "Zaimportuj kolekcję wyeksportowaną jako CSV z Discogs",
     "importing": "Importowanie...",
     "columns": "Kolumny",
     "search": "Szukaj po artyście lub tytule...",
@@ -40,7 +41,40 @@
     "success": "Import zakończony: {{added}} dodanych, {{skipped}} pominiętych.",
     "error": "Błąd importu: {{message}}",
     "noFile": "Nie wybrano pliku.",
-    "noData": "Nie znaleziono prawidłowych danych w pliku CSV."
+    "noData": "Nie znaleziono prawidłowych danych w pliku CSV z Discogs."
+  },
+  "backup": {
+    "exportButton": "Eksportuj kopię",
+    "importButton": "Importuj kopię",
+    "exportModalTitle": "Eksportuj kopię zapasową kolekcji",
+    "exportSummary": "Wyeksportuj {{count}} elementów (wraz z cenami zakupu, notatkami i pobranymi metadanymi Discogs) do pliku JSON, aby przenieść kolekcję do innej przeglądarki.",
+    "includeCredentialsLabel": "Dołącz dane logowania Discogs API (Consumer Key i Secret)",
+    "includeCredentialsWarning": "Uwaga: Wyeksportowany plik będzie zawierał Twoje dane Discogs API otwartym tekstem. Przechowuj go bezpiecznie i nie udostępniaj publicznie.",
+    "noCredentialsSaved": "Brak zapisanych danych logowania Discogs.",
+    "confirmExport": "Pobierz kopię",
+    "exporting": "Eksportowanie...",
+    "importModalTitle": "Importuj kopię zapasową kolekcji",
+    "importSummary": "Kopia zapasowa zawiera {{count}} elementów (wyeksportowano: {{date}}).",
+    "importModeLabel": "Twoja obecna biblioteka zawiera już {{count}} elementów. Jak zaimportować tę kopię zapasową?",
+    "modeMergeTitle": "Połącz z istniejącą biblioteką",
+    "modeMergeDesc": "Zachowaj istniejące elementy, dodaj nowe oraz uzupełnij brakujące ceny zakupu, notatki lub nowsze metadane Discogs bez nadpisywania istniejących danych.",
+    "modeOverwriteTitle": "Nadpisz istniejącą bibliotekę",
+    "modeOverwriteDesc": "Zastąp wszystkie {{count}} obecnych elementów w tej przeglądarce zawartością pliku kopii zapasowej.",
+    "importCredentialsLabel": "Zaimportuj również dane logowania Discogs API z kopii zapasowej",
+    "importCredentialsReplaceWarning": "Uwaga: Spowoduje to nadpisanie danych Discogs zapisanych obecnie w tej przeglądarce. Nadal będzie wymagane ponowne połączenie OAuth w tej przeglądarce.",
+    "importCredentialsInfo": "Po zaimportowaniu danych kliknij „Połącz z Discogs”, aby przeprowadzić autoryzację OAuth w tej przeglądarce.",
+    "confirmImport": "Importuj kopię",
+    "importing": "Importowanie...",
+    "cancel": "Anuluj",
+    "exportSuccess": "Wyeksportowano kopię: {{count}} elementów.",
+    "exportSuccessWithCredentials": "Wyeksportowano kopię: {{count}} elementów (z danymi Discogs).",
+    "importSuccess": "Zaimportowano kopię: {{added}} dodanych, {{updated}} zaktualizowanych, {{skipped}} pominiętych.",
+    "importSuccessWithCredentials": "Zaimportowano kopię: {{added}} dodanych, {{updated}} zaktualizowanych, {{skipped}} pominiętych (zaimportowano dane Discogs).",
+    "errorInvalidJson": "Błąd kopii zapasowej: nieprawidłowy plik JSON.",
+    "errorInvalidFormat": "Błąd kopii zapasowej: nierozpoznany format pliku.",
+    "errorUnsupportedVersion": "Błąd kopii zapasowej: nieobsługiwana wersja pliku.",
+    "errorNoData": "Plik kopii zapasowej nie zawiera żadnych elementów ani danych logowania.",
+    "errorGeneric": "Błąd kopii zapasowej: {{message}}"
   },
   "sort": {
     "ascending": "Sortuj rosnąco",
@@ -52,7 +86,7 @@
     "pl": "Polski"
   },
   "table": {
-    "noData": "Brak elementów w kolekcji. Zaimportuj plik CSV lub zsynchronizuj z Discogs, aby rozpocząć.",
+    "noData": "Brak elementów w kolekcji. Zaimportuj plik CSV z Discogs, przywróć kopię zapasową lub zsynchronizuj z Discogs, aby rozpocząć.",
     "noResults": "Brak elementów pasujących do wyszukiwania.",
     "totalItems": "{{count}} elementów",
     "priceTotal": "Suma: {{total}}"

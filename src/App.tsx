@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Layout } from './components/Layout/Layout';
 import { CSVImportButton } from './components/CSVImport/CSVImportButton';
+import { CollectionBackupControls } from './components/CollectionBackup/CollectionBackupControls';
 import { SearchBar } from './components/CollectionTable/SearchBar';
 import { ColumnSelector } from './components/CollectionTable/ColumnSelector';
 import { CollectionTable } from './components/CollectionTable/CollectionTable';
@@ -28,7 +29,7 @@ function App() {
     priceTotal,
   } = useCollection();
 
-  const { visibleColumns, toggleColumn, isColumnVisible } =
+  const { visibleColumns, toggleColumn, setColumns, isColumnVisible } =
     useColumnVisibility();
 
   const {
@@ -66,9 +67,17 @@ function App() {
   return (
     <Layout>
       <div className="space-y-4 mt-4">
-        {/* Toolbar row 1: Import, Search, Columns */}
+        {/* Toolbar row 1: Import, Backup, Search, Columns */}
         <div className="flex flex-wrap items-center gap-3">
           <CSVImportButton onImportComplete={refreshItems} />
+          <CollectionBackupControls
+            totalCount={totalCount}
+            visibleColumns={visibleColumns}
+            credentials={credentials}
+            onImportComplete={refreshItems}
+            onImportCredentials={saveCredentials}
+            onImportVisibleColumns={setColumns}
+          />
           <SearchBar value={searchQuery} onChange={setSearchQuery} />
           <ColumnSelector
             isColumnVisible={isColumnVisible}

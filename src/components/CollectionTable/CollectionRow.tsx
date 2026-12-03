@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CollectionItem, ColumnKey } from '../../db/types';
 import { PurchasePriceInput } from './PurchasePriceInput';
@@ -9,12 +10,12 @@ interface CollectionRowProps {
   visibleColumns: ColumnKey[];
   onUpdatePrice: (id: number, price: number | null) => void;
   isExpanded: boolean;
-  onToggleExpand: () => void;
+  onToggleExpand: (id: number) => void;
   onFetchSingle: (releaseId: number) => Promise<void>;
   isAuthenticated: boolean;
 }
 
-export function CollectionRow({
+export const CollectionRow = memo(function CollectionRow({
   item,
   visibleColumns,
   onUpdatePrice,
@@ -127,7 +128,7 @@ export function CollectionRow({
             ? 'bg-blue-50/50 dark:bg-blue-900/20'
             : ''
         }`}
-        onClick={onToggleExpand}
+        onClick={() => onToggleExpand(item.id!)}
       >
         {visibleColumns.map((column) => (
           <td
@@ -148,9 +149,9 @@ export function CollectionRow({
           item={item}
           colSpan={visibleColumns.length}
           onFetchSingle={onFetchSingle}
-           isAuthenticated={isAuthenticated}
+          isAuthenticated={isAuthenticated}
         />
       )}
     </>
   );
-}
+});
